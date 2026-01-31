@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Arena: Dreamers CoC Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap');
+
+        body {
+            background: radial-gradient(circle at center, #0a0a1a 0%, #020205 100%);
+            color: #e6e6e6;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .coc-title {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(to bottom, #ffd700, #b8860b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+
+        #timer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        .timer-normal { color: #00d2ff; }
+        .timer-warning { color: #ff4d4d; animation: pulse-red 0.5s infinite; }
+
+        @keyframes pulse-red {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .progress-container {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #0072ff);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .heart { color: #ff4d4d; font-size: 1.5rem; transition: all 0.3s; }
+        .heart-lost { opacity: 0.2; transform: scale(0.8); }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            transition: all 0.2s;
+            text-align: left;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1.25rem;
+        }
+
+        .option-btn:hover {
+            background: rgba(0, 210, 255, 0.1);
+            border-color: #00d2ff;
+            transform: translateX(10px);
+        }
+
+        #music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center justify-center min-h-screen">
+
+    <!-- Music Player (Hidden initially, shown as control) -->
+    <div id="music-control" class="glass-card p-3 flex items-center gap-3">
+        <span class="text-xs text-gray-400 font-bold uppercase tracking-tighter">BGM: Dreamers</span>
+        <button onclick="toggleMusic()" id="music-btn" class="bg-blue-600 p-2 rounded-full hover:bg-blue-500 transition-colors">
+            <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+            <svg id="pause-icon" class="h-4 w-4 hidden fill-current" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
+        </button>
+        <audio id="bg-music" loop>
+            <!-- Menggunakan sumber stream atau link eksternal jika tersedia, di sini menggunakan placeholder audio tag -->
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <!-- Lobby Section -->
+    <div id="lobby" class="w-full max-w-4xl text-center animate__animated animate__fadeIn">
+        <header class="mb-12">
+            <h1 class="coc-title text-4xl md:text-6xl font-bold mb-4">Math Arena</h1>
+            <p class="text-blue-400 tracking-[0.3em] font-bold uppercase text-sm">"Dreamers" Edition - Look Who We Are!</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div onclick="initGame('easy')" class="glass-card p-8 cursor-pointer hover:bg-blue-900/20 transition-all border-blue-500/30 hover:border-blue-500 group">
+                <div class="text-blue-400 text-2xl font-bold mb-2 group-hover:scale-110 transition-transform">SPEED DASH</div>
+                <p class="text-gray-400 text-sm">Level: Dasar<br>Ubah Pecahan & Desimal</p>
+            </div>
+            <div onclick="initGame('medium')" class="glass-card p-8 cursor-pointer hover:bg-yellow-900/20 transition-all border-yellow-500/30 hover:border-yellow-500 group">
+                <div class="text-yellow-400 text-2xl font-bold mb-2 group-hover:scale-110 transition-transform">LOGIC MAZE</div>
+                <p class="text-gray-400 text-sm">Level: Menengah<br>Operasi Campuran</p>
+            </div>
+            <div onclick="initGame('hard')" class="glass-card p-8 cursor-pointer hover:bg-red-900/20 transition-all border-red-500/30 hover:border-red-500 group">
+                <div class="text-red-400 text-2xl font-bold mb-2 group-hover:scale-110 transition-transform">GRAND MASTER</div>
+                <p class="text-gray-400 text-sm">Level: Sulit<br>Analisis Berulang</p>
+            </div>
+        </div>
+        
+        <p class="text-gray-500 italic">Tekan Tombol Play untuk memulai musik penyemangat!</p>
+    </div>
+
+    <!-- Arena Section -->
+    <div id="arena" class="hidden w-full max-w-2xl animate__animated animate__fadeIn">
+        <div class="glass-card p-6 md:p-10 relative overflow-hidden">
+            
+            <!-- Top Bar -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <div class="text-gray-500 text-xs uppercase tracking-widest">Skor</div>
+                    <div id="display-score" class="text-3xl font-bold text-yellow-500 font-mono">0</div>
+                </div>
+                <div id="lives-container" class="flex gap-2">
+                    <span class="heart">❤</span>
+                    <span class="heart">❤</span>
+                    <span class="heart">❤</span>
+                </div>
+                <div class="text-right">
+                    <div class="text-gray-500 text-xs uppercase tracking-widest">Soal Ke</div>
+                    <div id="display-count" class="text-3xl font-bold text-blue-400 font-mono">1</div>
+                </div>
+            </div>
+
+            <!-- Timer Area -->
+            <div class="text-center mb-6">
+                <div id="timer" class="timer-normal">30</div>
+                <div class="progress-container mt-2">
+                    <div id="progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="text-center py-6">
+                <div id="question-label" class="text-blue-400 text-sm uppercase tracking-widest mb-2 font-bold">Misi</div>
+                <h2 id="question-text" class="text-2xl md:text-4xl font-bold mb-10 leading-tight min-h-[80px]">...</h2>
+                
+                <!-- Input Isian -->
+                <div id="input-container" class="relative max-w-xs mx-auto hidden">
+                    <input type="text" id="user-answer" autocomplete="off"
+                           class="w-full bg-transparent border-b-4 border-blue-500 text-4xl text-center py-2 focus:outline-none focus:border-yellow-500 transition-all font-mono"
+                           placeholder="?">
+                    <button onclick="handleSubmit()" class="mt-8 bg-blue-600 hover:bg-blue-500 text-white w-full py-4 rounded-xl font-bold uppercase tracking-widest transition-all">
+                        Kirim Jawaban
+                    </button>
+                </div>
+
+                <!-- Input Pilihan Ganda -->
+                <div id="options-container" class="grid grid-cols-1 gap-4 text-left hidden">
+                    <!-- Buttons injected here -->
+                </div>
+            </div>
+
+            <!-- Floating Feedback -->
+            <div id="feedback" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity z-50">
+                <span id="feedback-text" class="text-5xl font-bold uppercase italic">MANTAP!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Result Section -->
+    <div id="result" class="hidden w-full max-w-md text-center animate__animated animate__zoomIn">
+        <div class="glass-card p-12">
+            <h2 class="coc-title text-4xl mb-2">Arena Selesai</h2>
+            <p id="final-status" class="text-gray-400 mb-8 uppercase tracking-widest font-bold"></p>
+            
+            <div class="text-sm text-gray-500 mb-1">SKOR AKHIR</div>
+            <div id="final-score" class="text-7xl font-bold text-yellow-500 mb-10 font-mono">0</div>
+            
+            <button onclick="location.reload()" class="w-full bg-white text-black py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-gray-200 transition-all">
+                Lobi Utama
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            level: 'easy',
+            score: 0,
+            questionIndex: 1,
+            lives: 3,
+            currentAnswer: "",
+            timeLeft: 30,
+            timerInterval: null,
+            isMultipleChoice: false
+        };
+
+        const feedbacks = ["LOOK WHO WE ARE!", "MANTAP!", "CHAMPION!", "LUAR BIASA!", "CERDAS!"];
+
+        function toggleMusic() {
+            const music = document.getElementById('bg-music');
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+            
+            if (music.paused) {
+                music.play().catch(() => console.log("User must interact first"));
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+            } else {
+                music.pause();
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+        }
+
+        // DYNAMIC QUESTION GENERATOR (Hybrid Version)
+        function generateQuestion(level) {
+            let q = "", a = "", options = [];
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            state.isMultipleChoice = Math.random() > 0.5; // 50% chance for MC
+
+            if (level === 'easy') {
+                const denoms = [2, 4, 5, 10, 20, 25];
+                const den = denoms[rand(0, denoms.length - 1)];
+                const num = rand(1, den - 1);
+                q = `Ubah pecahan <span class="text-yellow-500">${num}/${den}</span> ke bentuk Desimal!`;
+                a = (num / den).toString().replace('.', ',');
+            } 
+            else if (level === 'medium') {
+                const type = rand(1, 2);
+                if (type === 1) {
+                    const dec = rand(1, 9) / 10;
+                    const fNum = 1;
+                    const fDen = rand(2, 5);
+                    q = `Hitunglah: <span class="text-yellow-500">${dec.toString().replace('.',',')} + ${fNum}/${fDen}</span>`;
+                    a = (dec + (fNum / fDen)).toFixed(2).replace('.', ',').replace(/,00$/, '').replace(/0$/, '');
+                } else {
+                    const den = [12, 15, 18, 21][rand(0,3)];
+                    const num = [3, 4, 6][rand(0,2)];
+                    q = `Sederhanakan pecahan <span class="text-yellow-500">${num}/${den}</span>`;
+                    const gcd = (x, y) => y ? gcd(y, x % y) : x;
+                    const div = gcd(num, den);
+                    a = `${num/div}/${den/div}`;
+                }
+            }
+            else {
+                const num = rand(1, 8);
+                q = `Berapakah dua angka pertama desimal berulang dari <span class="text-yellow-500">${num}/9</span>?`;
+                const res = (num / 9).toFixed(2).split('.')[1];
+                a = `0,${res}`;
+            }
+
+            // Generate options if Multiple Choice
+            if (state.isMultipleChoice) {
+                options = [a];
+                while(options.length < 4) {
+                    let fake;
+                    if (a.includes('/')) { // Fraction mode
+                        fake = `${rand(1,5)}/${rand(6,12)}`;
+                    } else { // Decimal mode
+                        fake = (Math.random()).toFixed(2).replace('.', ',');
+                    }
+                    if (!options.includes(fake)) options.push(fake);
+                }
+                options.sort(() => Math.random() - 0.5);
+            }
+
+            return { q, a, options };
+        }
+
+        function initGame(level) {
+            state.level = level;
+            state.score = 0;
+            state.lives = 3;
+            state.questionIndex = 1;
+            
+            document.getElementById('lobby').classList.add('hidden');
+            document.getElementById('arena').classList.remove('hidden');
+            
+            // Auto play music when game starts if not playing
+            const music = document.getElementById('bg-music');
+            if(music.paused) toggleMusic();
+
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            const data = generateQuestion(state.level);
+            state.currentAnswer = data.a;
+            
+            document.getElementById('display-count').innerText = state.questionIndex;
+            document.getElementById('question-text').innerHTML = data.q;
+            
+            const inputCont = document.getElementById('input-container');
+            const optCont = document.getElementById('options-container');
+
+            if (state.isMultipleChoice) {
+                inputCont.classList.add('hidden');
+                optCont.classList.remove('hidden');
+                optCont.innerHTML = "";
+                data.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-btn";
+                    btn.innerText = opt;
+                    btn.onclick = () => handleChoice(opt);
+                    optCont.appendChild(btn);
+                });
+            } else {
+                inputCont.classList.remove('hidden');
+                optCont.classList.add('hidden');
+                document.getElementById('user-answer').value = "";
+                document.getElementById('user-answer').focus();
+            }
+            
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            state.timeLeft = 30;
+            updateTimerUI();
+            
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                updateTimerUI();
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    handleWrong();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timerEl = document.getElementById('timer');
+            const progressEl = document.getElementById('progress-bar');
+            timerEl.innerText = state.timeLeft;
+            progressEl.style.width = (state.timeLeft / 30 * 100) + "%";
+            timerEl.className = state.timeLeft <= 7 ? "timer-warning" : "timer-normal";
+            progressEl.style.background = state.timeLeft <= 7 ? "#ff4d4d" : "linear-gradient(90deg, #00d2ff, #0072ff)";
+        }
+
+        function handleChoice(val) {
+            if (val === state.currentAnswer) handleCorrect();
+            else handleWrong();
+        }
+
+        function handleSubmit() {
+            const val = document.getElementById('user-answer').value.trim().replace('.', ',');
+            if (val === state.currentAnswer) handleCorrect();
+            else handleWrong();
+        }
+
+        function handleCorrect() {
+            state.score += (state.level === 'hard' ? 50 : (state.level === 'medium' ? 30 : 10));
+            document.getElementById('display-score').innerText = state.score;
+            showFeedback(true);
+            state.questionIndex++;
+            setTimeout(nextQuestion, 600);
+        }
+
+        function handleWrong() {
+            state.lives--;
+            updateLivesUI();
+            showFeedback(false);
+            if (state.lives <= 0) {
+                setTimeout(endGame, 600);
+            } else {
+                state.questionIndex++;
+                setTimeout(nextQuestion, 600);
+            }
+        }
+
+        function updateLivesUI() {
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach((h, i) => { if (i >= state.lives) h.classList.add('heart-lost'); });
+            const arena = document.getElementById('arena');
+            arena.classList.add('animate__headShake');
+            setTimeout(() => arena.classList.remove('animate__headShake'), 500);
+        }
+
+        function showFeedback(isCorrect) {
+            const fb = document.getElementById('feedback');
+            const fbt = document.getElementById('feedback-text');
+            fb.style.opacity = "1";
+            if (isCorrect) {
+                fbt.innerText = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+                fbt.className = "text-4xl md:text-5xl font-bold uppercase italic text-green-400 animate__animated animate__zoomIn";
+            } else {
+                fbt.innerText = "SALAH!";
+                fbt.className = "text-4xl md:text-5xl font-bold uppercase italic text-red-500 animate__animated animate__shakeX";
+            }
+            setTimeout(() => fb.style.opacity = "0", 800);
+        }
+
+        function endGame() {
+            clearInterval(state.timerInterval);
+            document.getElementById('arena').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('final-score').innerText = state.score;
+            document.getElementById('final-status').innerText = state.lives <= 0 ? "WE ARE THE DREAMERS - TRY AGAIN!" : "MISSION ACCOMPLISHED!";
+        }
+
+        document.getElementById('user-answer').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSubmit();
+        });
+    </script>
+</body>
+</html>
